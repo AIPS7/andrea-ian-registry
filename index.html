@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f7f8f7;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2f6f68;
+      --accent-hover: #245751;
+      --accent-soft: #eaf4f2;
+      --accent-border: #c4e0db;
+      --accent-dark: #1d4b46;
+      --gold: #b8860b;
+      --gold-bg: #fef7e0;
+      --declined-bg: #f3f4f6;
+      --declined-text: #4b5563;
+      --radius: 13px;
+      --shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    /* Slim Sticky Header */
+    .sticky-shell {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .notice-bar {
+      width: 100%;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--accent-border);
+      padding: 6px 12px;
+    }
+
+    .notice-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      color: var(--accent-dark);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .notice-inner strong {
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .toolbar-row {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 28px 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 111, 104, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      padding: 2px 5px;
+    }
+
+    /* Collapsible Filter Trigger */
+    .filter-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .filter-toggle-btn:hover { border-color: var(--accent); }
+
+    .filter-toggle-btn.has-active,
+    .filter-toggle-btn.is-open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .filter-chevron {
+      font-size: 0.7rem;
+      transition: transform 0.18s;
+    }
+
+    .filter-toggle-btn.is-open .filter-chevron {
+      transform: rotate(180deg);
+    }
+
+    .filter-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+
+    .filter-toggle-btn.has-active .filter-dot {
+      display: inline-block;
+    }
+
+    /* Segmented Language Switch */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .lang-opt:hover:not(.active) { color: var(--text); }
+
+    .lang-opt.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .lang-short { display: none; }
+
+    /* Collapsible Filter Drawer */
+    .filter-drawer {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-bottom: 1.5px solid var(--border);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+      z-index: 29;
+    }
+
+    .filter-drawer.open { display: block; }
+
+    .filter-drawer-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .filter-pill:hover { border-color: var(--accent); }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Content (Extra bottom padding clears Google Sites' bottom-left (i) icon) */
+    .page-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 12px 72px;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      flex-wrap: wrap;
+    }
+
+    .stats-going {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .active-filter-tag {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .active-filter-tag.show { display: inline-flex; }
+
+    .clear-filter-x {
+      border: none;
+      background: transparent;
+      color: var(--accent-dark);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    /* Unified Guest List & Household Cards */
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .group-header {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .guest-row {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f3f5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guest-row:last-child { border-bottom: none; }
+
+    .guest-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .guest-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .guest-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .status-line {
+      font-size: 0.73rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .status-line.going { color: var(--accent); }
+    .status-line.declined { color: var(--declined-text); }
+    .status-line.pending { color: #9ca3af; font-weight: 500; }
+
+    .rsvp-btns {
+      display: inline-flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .rsvp-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+
+    .rsvp-btn.yes:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .rsvp-btn.yes.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .rsvp-btn.no:hover { border-color: #9ca3af; }
+
+    .rsvp-btn.no.active {
+      background: #6b7280;
+      border-color: #6b7280;
+      color: #ffffff;
+    }
+
+    /* Inline Public Guest Message */
+    .guest-message {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .guest-message-text {
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .edit-note-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Public Guestbook Wall */
+    .messages-wall {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .wall-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 10px;
+    }
+
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 9px;
+    }
+
+    .wall-card {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .wall-msg {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .wall-author {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .state-box {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modals (Smart-anchored near clicked row on tall embeds) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
+      flex-shrink: 0;
+    }
+
+    .modal h3 {
+      font-size: 1.06rem;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .modal-guest-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 10px;
+    }
+
+    .modal-custom-note {
+      background: var(--gold-bg);
+      border: 1px solid #f3d78a;
+      color: #7c5800;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-prompt {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .modal-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 111, 104, 0.12);
+    }
+
+    .char-hint {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin: 5px 0 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.14s;
+      text-align: center;
+    }
+
+    .btn-cancel {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-cancel:hover { background: #eceeed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary-dark {
+      background: #4b5563;
+      color: #ffffff;
+    }
+    .btn-secondary-dark:hover { background: #374151; }
+
+    .btn:disabled { opacity: 0.7; cursor: wait; }
+
+    /* Post-RSVP Confirmation + Registry Anchor Pop-up */
+    .done-modal {
+      text-align: center;
+      padding: 24px 20px 20px;
+    }
+
+    .done-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .done-modal h3 {
+      font-size: 1.14rem;
+      margin-bottom: 6px;
+    }
+
+    .done-message {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .done-pill {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 16px;
+    }
+
+    .done-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.25s;
+      z-index: 120;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Compact Mobile Polish */
+    @media (max-width: 560px) {
+      .notice-bar { padding: 5px 8px; }
+      .notice-inner {
+        font-size: 0.74rem;
+        line-height: 1.3;
+        text-align: left;
+        justify-content: flex-start;
+      }
+
+      .toolbar-row { padding: 6px 8px; gap: 5px; }
+      .search-input { font-size: 0.82rem; padding: 6px 24px 6px 10px; }
+
+      .filter-toggle-btn { padding: 6px 9px; font-size: 0.76rem; }
+      .filter-label-text { display: none; }
+
+      .lang-full { display: none; }
+      .lang-short { display: inline; }
+      .lang-opt { font-size: 0.74rem; padding: 4px 8px; }
+
+      .page-wrap { padding: 8px 8px 76px; }
+      .stats-bar { font-size: 0.76rem; margin-bottom: 8px; }
+
+      .guest-row { padding: 8px 10px; }
+      .guest-name { font-size: 0.88rem; }
+      .status-line { font-size: 0.7rem; }
+      .rsvp-btn { padding: 6px 9px; font-size: 0.75rem; }
+      .wall-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sticky-shell" id="stickyShell">
+    <div class="notice-bar" role="note">
+      <div class="notice-inner">
+        <span aria-hidden="true">💌</span>
+        <span id="noticeText"></span>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="Find a name..." autocomplete="off">
+        <button type="button" id="searchClearBtn" class="search-clear" aria-label="Clear search">×</button>
+      </div>
+
+      <button id="filterToggleBtn" class="filter-toggle-btn" type="button" aria-expanded="false" aria-controls="filterDrawer" aria-label="Filter guests">
+        <span aria-hidden="true">☰</span>
+        <span id="filterLabelText" class="filter-label-text">Filter</span>
+        <span class="filter-dot" aria-hidden="true"></span>
+        <span class="filter-chevron" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button id="langEnBtn" class="lang-opt active" type="button" aria-pressed="true">
+          <span class="lang-full">English</span><span class="lang-short">EN</span>
+        </button>
+        <button id="langEsBtn" class="lang-opt" type="button" aria-pressed="false">
+          <span class="lang-full">Español</span><span class="lang-short">ES</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="filterDrawer" class="filter-drawer">
+      <div id="filterPills" class="filter-drawer-inner"></div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="stats-bar">
+      <span id="statsText"></span>
+      <span id="activeFilterTag" class="active-filter-tag">
+        <span id="activeFilterName"></span>
+        <button type="button" id="clearFilterBtn" class="clear-filter-x" aria-label="Clear filter">×</button>
+      </span>
+    </div>
+
+    <div id="guestListContainer">
+      <div class="state-box">
+        <div class="spinner"></div>
+        <div id="loadingText">Loading guest list...</div>
+      </div>
+    </div>
+
+    <section id="messagesWall" class="messages-wall" style="display:none;">
+      <h2 id="wallTitle" class="wall-title"></h2>
+      <div id="wallGrid" class="wall-grid"></div>
+    </section>
+  </main>
+
+  <!-- Going Confirmation + Public Message Pop-up -->
+  <div id="goingModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="goingModalTitle">Confirm RSVP — Going</h3>
+      <div id="goingGuestName" class="modal-guest-name"></div>
+      <div id="goingCustomNote" class="modal-custom-note" style="display:none;"></div>
+      <p id="goingPrompt" class="modal-prompt"></p>
+      <textarea id="goingMessageInput" class="modal-textarea" maxlength="280" placeholder=""></textarea>
+      <div class="char-hint">
+        <span id="goingPublicHint">Visible to everyone on the RSVP page</span>
+        <span id="charCount">0 / 280</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="goingCancelBtn" class="btn btn-cancel">Cancel</button>
+        <button type="button" id="goingConfirmBtn" class="btn btn-primary">Confirm Going</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Not Going Quick Confirmation Pop-up -->
+  <div id="declinedModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="declinedModalTitle">Confirm RSVP — Not Going</h3>
+      <div id="declinedGuestName" class="modal-guest-name"></div>
+      <p id="declinedPrompt" class="modal-prompt"></p>
+      <div class="modal-actions">
+        <button type="button" id="declinedCancelBtn" class="btn btn-cancel">Cancel</button>
+        <button type="button" id="declinedConfirmBtn" class="btn btn-secondary-dark">Confirm Not Going</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-RSVP Confirmation & Registry Anchor Pop-up (Shows for BOTH Going & Not Going) -->
+  <div id="rsvpDoneModal" class="modal-backdrop">
+    <div class="modal done-modal">
+      <div id="doneIcon" class="done-icon">💛</div>
+      <h3 id="doneTitle">RSVP Saved!</h3>
+      <p id="doneMessage" class="done-message"></p>
+      <div id="donePill" class="done-pill"></div>
+      <div class="done-actions">
+        <a id="doneRegistryLink" class="btn btn-primary" href="https://sites.google.com/view/andrea-ian-registry/registry" target="_blank" rel="noopener noreferrer">
+          Visit Our Registry 🎁 ↗
+        </a>
+        <button type="button" id="doneCloseBtn" class="btn btn-cancel">Back to Guest List</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwMnMavW3DXCHvJjpvANwihed3UJNqQZ_R4EVGtmPFcRuqFNVtDlyABG062Co0UJMgK2Q/exec';
+    const API_URL = SCRIPT_API_URL.trim().replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
+
+    const REGISTRY_URL = 'https://sites.google.com/view/andrea-ian-registry/registry';
+
+    const STRINGS = {
+      en: {
+        noticeHtml: '<strong>Invitation-only list.</strong> Tap <strong>Going</strong> or <strong>Not Going</strong> next to your name (or a family member\'s) to RSVP. <strong>Please RSVP by January 24, 2027.</strong>',
+        searchPlaceholder: 'Find a name...',
+        filterBtn: 'Filter',
+        loading: 'Loading guest list...',
+        empty: 'No matching guests found.',
+        statsHtml: (total, going, pending) => `${total} invited · <span class="stats-going">${going} going</span> · ${pending} pending`,
+        filterAll: 'All',
+        filterGoing: 'Going',
+        filterPending: 'Not Responded',
+        filterMessages: (n) => `Messages (${n})`,
+        btnGoing: 'Going',
+        btnNotGoing: 'Not Going',
+        tagGoing: '✓ Going',
+        tagDeclined: 'Not Going',
+        tagPending: 'Pending',
+        editNote: 'Edit',
+        wallTitle: (n) => `💬 Messages for Andrea & Ian (${n})`,
+        goingTitle: 'We Can\'t Wait to See You!',
+        goingPrompt: 'Confirming attendance for this guest. Leave a note or message below if you\'d like — everyone viewing the RSVP page can read it!',
+        goingPlaceholder: 'Leave a sweet note for Andrea & Ian (optional)...',
+        goingPublicHint: 'Public message (visible to all guests)',
+        goingConfirm: 'Confirm Going',
+        declinedTitle: 'Sorry You Can\'t Make It',
+        declinedPrompt: 'Are you sure you want to mark this guest as Not Going? You can change it later anytime.',
+        declinedConfirm: 'Confirm Not Going',
+        cancel: 'Cancel',
+        saving: 'Saving...',
+        doneGoingTitle: 'Thank You — See You There!',
+        doneGoingMsg: 'Your RSVP is saved! If you\'d like to browse gift ideas for baby, you can head straight to our registry below.',
+        doneDeclinedTitle: 'Thank You for Letting Us Know!',
+        doneDeclinedMsg: 'We\'ll miss celebrating with you in person. If you\'d still like to peek at our baby registry, you can visit it anytime below.',
+        doneRegistryBtn: 'Visit Our Registry 🎁 ↗',
+        doneBackBtn: 'Back to Guest List',
+        toastError: 'Something went wrong. Please refresh and try again.'
+      },
+      es: {
+        noticeHtml: '<strong>Lista por invitación.</strong> Toca <strong>Asistiré</strong> o <strong>No podré</strong> junto a tu nombre (o el de un familiar). <strong>Por favor confirma a más tardar el 24 de enero de 2027.</strong>',
+        searchPlaceholder: 'Buscar un nombre...',
+        filterBtn: 'Filtro',
+        loading: 'Cargando lista de invitados...',
+        empty: 'No se encontraron invitados con esa búsqueda.',
+        statsHtml: (total, going, pending) => `${total} invitados · <span class="stats-going">${going} asisten</span> · ${pending} pendientes`,
+        filterAll: 'Todos',
+        filterGoing: 'Asisten',
+        filterPending: 'Pendientes',
+        filterMessages: (n) => `Mensajes (${n})`,
+        btnGoing: 'Asistiré',
+        btnNotGoing: 'No podré',
+        tagGoing: '✓ Asistirá',
+        tagDeclined: 'No podrá',
+        tagPending: 'Pendiente',
+        editNote: 'Editar',
+        wallTitle: (n) => `💬 Mensajes para Andrea & Ian (${n})`,
+        goingTitle: '¡Qué emoción celebrar contigo!',
+        goingPrompt: 'Confirmando asistencia para este invitado. Si gustas, deja un mensajito abajo — ¡todos en la página podrán verlo!',
+        goingPlaceholder: 'Deja un mensajito para Andrea & Ian (opcional)...',
+        goingPublicHint: 'Mensaje público (visible para todos)',
+        goingConfirm: 'Confirmar Asistencia',
+        declinedTitle: 'Sentimos que no puedas ir',
+        declinedPrompt: '¿Seguro que deseas marcar a este invitado como No podrá asistir? Puedes cambiarlo después.',
+        declinedConfirm: 'Confirmar',
+        cancel: 'Cancelar',
+        saving: 'Guardando...',
+        doneGoingTitle: '¡Gracias — Nos Vemos Pronto!',
+        doneGoingMsg: '¡Tu confirmación quedó guardada! Si deseas ver nuestra lista de regalos para el bebé, puedes ir directo abajo.',
+        doneDeclinedTitle: '¡Gracias por Avisarnos!',
+        doneDeclinedMsg: 'Te vamos a extrañar ese día. Si aún gustas ver nuestra lista de regalos para el bebé, puedes abrirla abajo.',
+        doneRegistryBtn: 'Ver Lista de Regalos 🎁 ↗',
+        doneBackBtn: 'Volver a la Lista',
+        toastError: 'Ocurrió un error. Actualiza la página e intenta de nuevo.'
+      }
+    };
+
+    let allGuests = [];
+    let currentLang = 'en';
+    let activeFilter = 'ALL';
+    let filtersOpen = false;
+    let searchTerm = '';
+    let activeGuest = null;
+    let lastAnchorY = null;
+    let lastDoneState = null;
+
+    function t(key) { return STRINGS[currentLang][key]; }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function setFiltersOpen(open) {
+      filtersOpen = open;
+      const drawer = document.getElementById('filterDrawer');
+      const btn = document.getElementById('filterToggleBtn');
+      drawer.classList.toggle('open', filtersOpen);
+      btn.classList.toggle('is-open', filtersOpen);
+      btn.setAttribute('aria-expanded', String(filtersOpen));
+    }
+
+    function positionModal(backdropId, anchorY) {
+      const backdrop = document.getElementById(backdropId);
+      const box = backdrop.querySelector('.modal');
+      const vh = window.innerHeight;
+      const boxH = box.offsetHeight || 340;
+
+      if (typeof anchorY === 'number' && vh > 750) {
+        backdrop.style.alignItems = 'flex-start';
+        const desiredTop = anchorY - Math.round(boxH * 0.45);
+        const maxTop = Math.max(16, vh - boxH - 20);
+        box.style.marginTop = Math.max(16, Math.min(desiredTop, maxTop)) + 'px';
+      } else {
+        backdrop.style.alignItems = 'center';
+        box.style.marginTop = '0px';
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      if (window.innerHeight > 750 && typeof lastAnchorY === 'number') {
+        el.style.bottom = 'auto';
+        el.style.top = Math.max(70, Math.min(lastAnchorY - 20, window.innerHeight - 70)) + 'px';
+      } else {
+        el.style.top = 'auto';
+        el.style.bottom = '18px';
+      }
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    async function apiGet(action) {
+      const sep = API_URL.includes('?') ? '&' : '?';
+      const url = `${API_URL}${sep}action=${encodeURIComponent(action)}&_t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    function renderDoneModalContent() {
+      if (!lastDoneState) return;
+      const isGoing = lastDoneState.status === 'Attending';
+      document.getElementById('doneIcon').textContent = isGoing ? '💛' : '💌';
+      document.getElementById('doneTitle').textContent = isGoing ? t('doneGoingTitle') : t('doneDeclinedTitle');
+      document.getElementById('doneMessage').textContent = isGoing ? t('doneGoingMsg') : t('doneDeclinedMsg');
+      document.getElementById('donePill').textContent = `${lastDoneState.name} · ${isGoing ? t('tagGoing') : t('tagDeclined')}`;
+      const regLink = document.getElementById('doneRegistryLink');
+      regLink.href = REGISTRY_URL;
+      regLink.textContent = t('doneRegistryBtn');
+      document.getElementById('doneCloseBtn').textContent = t('doneBackBtn');
+    }
+
+    function updateStaticLabels() {
+      const enBtn = document.getElementById('langEnBtn');
+      const esBtn = document.getElementById('langEsBtn');
+      enBtn.classList.toggle('active', currentLang === 'en');
+      enBtn.setAttribute('aria-pressed', String(currentLang === 'en'));
+      esBtn.classList.toggle('active', currentLang === 'es');
+      esBtn.setAttribute('aria-pressed', String(currentLang === 'es'));
+
+      document.getElementById('noticeText').innerHTML = t('noticeHtml');
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      document.getElementById('filterLabelText').textContent = t('filterBtn');
+
+      document.getElementById('goingModalTitle').textContent = t('goingTitle');
+      document.getElementById('goingPrompt').textContent = t('goingPrompt');
+      document.getElementById('goingMessageInput').placeholder = t('goingPlaceholder');
+      document.getElementById('goingPublicHint').textContent = t('goingPublicHint');
+      document.getElementById('goingCancelBtn').textContent = t('cancel');
+      document.getElementById('goingConfirmBtn').textContent = t('goingConfirm');
+
+      document.getElementById('declinedModalTitle').textContent = t('declinedTitle');
+      document.getElementById('declinedPrompt').textContent = t('declinedPrompt');
+      document.getElementById('declinedCancelBtn').textContent = t('cancel');
+      document.getElementById('declinedConfirmBtn').textContent = t('declinedConfirm');
+
+      renderDoneModalContent();
+    }
+
+    function renderStatsAndFilters() {
+      const total = allGuests.length;
+      const going = allGuests.filter(g => g.status === 'Attending').length;
+      const declined = allGuests.filter(g => g.status === 'Declined').length;
+      const pending = Math.max(0, total - going - declined);
+      const msgCount = allGuests.filter(g => g.status === 'Attending' && g.message).length;
+
+      document.getElementById('statsText').innerHTML = t('statsHtml')(total, going, pending);
+
+      const pills = [
+        { id: 'ALL', label: t('filterAll') },
+        { id: 'GOING', label: t('filterGoing') },
+        { id: 'PENDING', label: t('filterPending') },
+        { id: 'MESSAGES', label: t('filterMessages')(msgCount) }
+      ];
+
+      const container = document.getElementById('filterPills');
+      container.innerHTML = pills.map(p =>
+        `<button type="button" class="filter-pill ${activeFilter === p.id ? 'active' : ''}" data-filter="${p.id}">${escapeHtml(p.label)}</button>`
+      ).join('');
+
+      container.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          setFiltersOpen(false);
+          renderAll();
+        });
+      });
+
+      const hasFilter = activeFilter !== 'ALL';
+      document.getElementById('filterToggleBtn').classList.toggle('has-active', hasFilter);
+      const tagEl = document.getElementById('activeFilterTag');
+      tagEl.classList.toggle('show', hasFilter);
+      if (hasFilter) {
+        const currentObj = pills.find(p => p.id === activeFilter);
+        document.getElementById('activeFilterName').textContent = currentObj ? currentObj.label : '';
+      }
+    }
+
+    function renderGuestList() {
+      const container = document.getElementById('guestListContainer');
+      const q = normalizeText(searchTerm);
+
+      const filtered = allGuests.filter(g => {
+        if (activeFilter === 'GOING' && g.status !== 'Attending') return false;
+        if (activeFilter === 'PENDING' && (g.status === 'Attending' || g.status === 'Declined')) return false;
+        if (activeFilter === 'MESSAGES' && !(g.status === 'Attending' && g.message)) return false;
+
+        if (q) {
+          const hay = normalizeText(g.name + ' ' + g.household + ' ' + g.message);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="state-box">${t('empty')}</div>`;
+        return;
+      }
+
+      const blocks = [];
+      const householdMap = {};
+      let currentSoloBlock = null;
+
+      filtered.forEach(g => {
+        if (g.household) {
+          currentSoloBlock = null;
+          const key = 'hh:' + normalizeText(g.household);
+          if (!householdMap[key]) {
+            householdMap[key] = { label: g.household, members: [] };
+            blocks.push(householdMap[key]);
+          }
+          householdMap[key].members.push(g);
+        } else {
+          if (!currentSoloBlock) {
+            currentSoloBlock = { label: '', members: [] };
+            blocks.push(currentSoloBlock);
+          }
+          currentSoloBlock.members.push(g);
+        }
+      });
+
+      const frag = document.createDocumentFragment();
+
+      blocks.forEach(grp => {
+        const card = document.createElement('div');
+        card.className = 'group-card';
+
+        if (grp.label) {
+          const head = document.createElement('div');
+          head.className = 'group-header';
+          head.textContent = grp.label;
+          card.appendChild(head);
+        }
+
+        grp.members.forEach(g => {
+          const isGoing = g.status === 'Attending';
+          const isDeclined = g.status === 'Declined';
+
+          const statusHtml = isGoing
+            ? `<div class="status-line going">${t('tagGoing')}</div>`
+            : isDeclined
+              ? `<div class="status-line declined">${t('tagDeclined')}</div>`
+              : `<div class="status-line pending">${t('tagPending')}</div>`;
+
+          const msgHtml = (isGoing && g.message)
+            ? `<div class="guest-message">
+                 <span class="guest-message-text">💬 ${escapeHtml(g.message)}</span>
+                 <button type="button" class="edit-note-btn">${t('editNote')}</button>
+               </div>`
+            : '';
+
+          const rowEl = document.createElement('div');
+          rowEl.className = 'guest-row';
+          rowEl.innerHTML = `
+            <div class="guest-main">
+              <div class="guest-info">
+                <div class="guest-name">${escapeHtml(g.name)}</div>
+                ${statusHtml}
+              </div>
+              <div class="rsvp-btns">
+                <button type="button" class="rsvp-btn yes ${isGoing ? 'active' : ''}">${t('btnGoing')}</button>
+                <button type="button" class="rsvp-btn no ${isDeclined ? 'active' : ''}">${t('btnNotGoing')}</button>
+              </div>
+            </div>
+            ${msgHtml}
+          `;
+
+          rowEl.querySelector('.rsvp-btn.yes').addEventListener('click', e => openGoingModal(g, e.clientY));
+          rowEl.querySelector('.rsvp-btn.no').addEventListener('click', e => openDeclinedModal(g, e.clientY));
+          const editBtn = rowEl.querySelector('.edit-note-btn');
+          if (editBtn) {
+            editBtn.addEventListener('click', e => openGoingModal(g, e.clientY));
+          }
+
+          card.appendChild(rowEl);
+        });
+
+        frag.appendChild(card);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(frag);
+    }
+
+    function renderMessagesWall() {
+      const wall = document.getElementById('messagesWall');
+      const grid = document.getElementById('wallGrid');
+      const withMsgs = allGuests.filter(g => g.status === 'Attending' && g.message);
+
+      if (!withMsgs.length) {
+        wall.style.display = 'none';
+        return;
+      }
+
+      document.getElementById('wallTitle').textContent = t('wallTitle')(withMsgs.length);
+      grid.innerHTML = withMsgs.map(g => `
+        <div class="wall-card">
+          <div class="wall-msg">"${escapeHtml(g.message)}"</div>
+          <div class="wall-author">— ${escapeHtml(g.name)}</div>
+        </div>
+      `).join('');
+      wall.style.display = 'block';
+    }
+
+    function renderAll() {
+      renderStatsAndFilters();
+      renderGuestList();
+      renderMessagesWall();
+    }
+
+    /* ---- MODALS ---- */
+    function openGoingModal(guest, anchorY) {
+      setFiltersOpen(false);
+      activeGuest = guest;
+      lastAnchorY = anchorY;
+
+      document.getElementById('goingGuestName').textContent = guest.name;
+      const customEl = document.getElementById('goingCustomNote');
+      if (guest.customNote) {
+        customEl.textContent = guest.customNote;
+        customEl.style.display = 'block';
+      } else {
+        customEl.style.display = 'none';
+      }
+
+      const textarea = document.getElementById('goingMessageInput');
+      textarea.value = guest.message || '';
+      document.getElementById('charCount').textContent = `${textarea.value.length} / 280`;
+
+      const confirmBtn = document.getElementById('goingConfirmBtn');
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = t('goingConfirm');
+
+      document.getElementById('goingModal').classList.add('open');
+      positionModal('goingModal', lastAnchorY);
+    }
+
+    function closeGoingModal() {
+      document.getElementById('goingModal').classList.remove('open');
+      activeGuest = null;
+    }
+
+    function openDeclinedModal(guest, anchorY) {
+      setFiltersOpen(false);
+      activeGuest = guest;
+      lastAnchorY = anchorY;
+
+      document.getElementById('declinedGuestName').textContent = guest.name;
+      const confirmBtn = document.getElementById('declinedConfirmBtn');
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = t('declinedConfirm');
+
+      document.getElementById('declinedModal').classList.add('open');
+      positionModal('declinedModal', lastAnchorY);
+    }
+
+    function closeDeclinedModal() {
+      document.getElementById('declinedModal').classList.remove('open');
+      activeGuest = null;
+    }
+
+    function openDoneModal(guest, status) {
+      lastDoneState = { name: guest.name, status: status };
+      renderDoneModalContent();
+      document.getElementById('rsvpDoneModal').classList.add('open');
+      positionModal('rsvpDoneModal', lastAnchorY);
+    }
+
+    function closeDoneModal() {
+      document.getElementById('rsvpDoneModal').classList.remove('open');
+      lastDoneState = null;
+    }
+
+    async function saveRsvp(status, message, btnEl, closeFn) {
+      if (!activeGuest) return;
+      const guest = activeGuest;
+      btnEl.disabled = true;
+      btnEl.textContent = t('saving');
+
+      try {
+        const res = await apiPost({
+          action: 'rsvpSingle',
+          row: guest.row,
+          status: status,
+          message: message
+        });
+        closeFn();
+        if (res && res.success) {
+          guest.status = res.status;
+          guest.message = res.message;
+          guest.updatedAt = res.updatedAt;
+          renderAll();
+          openDoneModal(guest, res.status);
+        } else {
+          showToast(t('toastError'));
+        }
+      } catch (err) {
+        closeFn();
+        showToast(t('toastError'));
+      }
+    }
+
+    /* ---- EVENT LISTENERS ---- */
+    document.getElementById('filterToggleBtn').addEventListener('click', () => setFiltersOpen(!filtersOpen));
+    document.addEventListener('click', e => {
+      if (!filtersOpen) return;
+      if (!document.getElementById('stickyShell').contains(e.target)) {
+        setFiltersOpen(false);
+      }
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      activeFilter = 'ALL';
+      renderAll();
+    });
+
+    document.getElementById('goingMessageInput').addEventListener('input', e => {
+      document.getElementById('charCount').textContent = `${e.target.value.length} / 280`;
+    });
+
+    document.getElementById('goingCancelBtn').addEventListener('click', closeGoingModal);
+    document.getElementById('goingModal').addEventListener('click', e => {
+      if (e.target.id === 'goingModal') closeGoingModal();
+    });
+    document.getElementById('goingConfirmBtn').addEventListener('click', () => {
+      const msg = document.getElementById('goingMessageInput').value.trim();
+      saveRsvp('Attending', msg, document.getElementById('goingConfirmBtn'), closeGoingModal);
+    });
+
+    document.getElementById('declinedCancelBtn').addEventListener('click', closeDeclinedModal);
+    document.getElementById('declinedModal').addEventListener('click', e => {
+      if (e.target.id === 'declinedModal') closeDeclinedModal();
+    });
+    document.getElementById('declinedConfirmBtn').addEventListener('click', () => {
+      saveRsvp('Declined', '', document.getElementById('declinedConfirmBtn'), closeDeclinedModal);
+    });
+
+    document.getElementById('doneCloseBtn').addEventListener('click', closeDoneModal);
+    document.getElementById('rsvpDoneModal').addEventListener('click', e => {
+      if (e.target.id === 'rsvpDoneModal') closeDoneModal();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchTerm = e.target.value;
+      document.getElementById('searchClearBtn').style.display = searchTerm ? 'block' : 'none';
+      renderGuestList();
+    });
+
+    document.getElementById('searchClearBtn').addEventListener('click', () => {
+      searchTerm = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').style.display = 'none';
+      renderGuestList();
+    });
+
+    document.getElementById('langEnBtn').addEventListener('click', () => {
+      if (currentLang === 'en') return;
+      currentLang = 'en';
+      updateStaticLabels();
+      renderAll();
+    });
+
+    document.getElementById('langEsBtn').addEventListener('click', () => {
+      if (currentLang === 'es') return;
+      currentLang = 'es';
+      updateStaticLabels();
+      renderAll();
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Load guest list on startup
+    updateStaticLabels();
+    (async function init() {
+      try {
+        const res = await apiGet('getGuests');
+        allGuests = (res && res.guests) ? res.guests : [];
+        renderAll();
+      } catch (err) {
+        document.getElementById('guestListContainer').innerHTML = `<div class="state-box">${t('toastError')}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>
