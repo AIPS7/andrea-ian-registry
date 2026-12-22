@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f7f8f7;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2f6f68;
+      --accent-hover: #245751;
+      --accent-soft: #eaf4f2;
+      --accent-border: #c4e0db;
+      --accent-dark: #1d4b46;
+      --gold: #b8860b;
+      --gold-bg: #fef7e0;
+      --claimed-bg: #f3f4f6;
+      --claimed-text: #4b5563;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    /* Sticky Top Shell */
+    .sticky-shell {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .instruction-bar {
+      width: 100%;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--accent-border);
+      padding: 8px 14px;
+    }
+
+    .instruction-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      color: var(--accent-dark);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .instruction-inner strong {
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .instruction-icon {
+      font-size: 0.98rem;
+      flex-shrink: 0;
+    }
+
+    .toolbar-row {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .toolbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Filters Button */
+    .filter-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-width: 0;
+      max-width: 52%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-toggle-btn:hover { border-color: var(--accent); }
+
+    .filter-toggle-btn.has-active,
+    .filter-toggle-btn.is-open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .filter-btn-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-chevron {
+      font-size: 0.72rem;
+      transition: transform 0.18s;
+      flex-shrink: 0;
+    }
+
+    .filter-toggle-btn.is-open .filter-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* In-App Zoom (A+) Toggle Button */
+    .zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .zoom-btn:hover { border-color: var(--accent); }
+
+    .zoom-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Segmented English / Español Switch */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .lang-opt:hover:not(.active):not(:disabled) { color: var(--text); }
+
+    .lang-opt.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(47, 111, 104, 0.28);
+    }
+
+    .lang-opt:disabled { opacity: 0.7; cursor: wait; }
+
+    /* Collapsible Dropdown Filter Drawer */
+    .filter-drawer {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-bottom: 1.5px solid var(--border);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
+      z-index: 29;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+
+    .filter-drawer.open { display: block; }
+
+    .filter-drawer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px 14px;
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f1f3;
+      flex-wrap: wrap;
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .toggle-wrap input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .reset-btn:hover { color: var(--accent-hover); }
+
+    .filters-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill:hover { border-color: var(--accent); }
+
+    .filter-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .filter-pill.must-pill.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+
+    /* Main Content Container */
+    .page-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px 44px;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    /* Desktop Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card.is-claimed { opacity: 0.82; }
+
+    .carousel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
+      border-bottom: 1px solid #f0f0f0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y pinch-zoom;
+      cursor: zoom-in;
+    }
+
+    .carousel img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 12px;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      z-index: 3;
+    }
+    .carousel-nav.prev { left: 8px; }
+    .carousel-nav.next { right: 8px; }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 8px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      cursor: pointer;
+    }
+    .dot.active { background: var(--accent); width: 14px; border-radius: 999px; }
+
+    .badge-stack {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .badge-must {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid #f3d78a;
+    }
+    .badge-claimed { background: #1f2937; color: #ffffff; }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .meta-cat {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .price {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .item-title:hover { color: var(--accent); }
+
+    .item-notes {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .qty-bar {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    .qty-bar.done { background: var(--claimed-bg); color: var(--claimed-text); }
+
+    .undo-link {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .undo-link:hover { color: var(--danger); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-store {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-store:hover { background: #eceeed; }
+
+    .btn-claim { background: var(--accent); color: #ffffff; }
+    .btn-claim:hover { background: var(--accent-hover); }
+
+    .btn-claimed-undo {
+      background: var(--claimed-bg);
+      color: var(--claimed-text);
+      border-color: var(--border);
+    }
+    .btn-claimed-undo:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover { background: #991b1b; }
+
+    .state-box {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modals (Smart-anchored near clicked item on tall embeds) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: min(90vh, 660px);
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
+      flex-shrink: 0;
+    }
+
+    .modal h3 { font-size: 1.08rem; margin-bottom: 6px; }
+
+    .modal-item-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .modal-notice {
+      background: var(--gold-bg);
+      border: 1px solid #f3d78a;
+      color: #7c5800;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-subtext {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .qty-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stepper { display: flex; align-items: center; gap: 12px; }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-actions .btn { flex: 1; }
+
+    /* Quick View Product Pop-up */
+    .detail-modal {
+      padding: 0;
+      max-width: 460px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-carousel {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y pinch-zoom;
+      flex-shrink: 0;
+    }
+
+    .detail-carousel img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 14px;
+      pointer-events: none;
+    }
+
+    .detail-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .detail-body {
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+    }
+
+    .detail-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .detail-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .detail-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .detail-notes {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    /* Thank You Pop-up */
+    .ty-modal { text-align: center; padding: 26px 20px 20px; }
+
+    .ty-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .ty-modal h3 { font-size: 1.15rem; color: var(--text); margin-bottom: 8px; }
+    .ty-message { font-size: 0.94rem; color: var(--text); margin-bottom: 6px; }
+    .ty-signature { font-size: 0.96rem; font-weight: 700; color: var(--accent); margin-bottom: 14px; }
+
+    .ty-item-pill {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.25s;
+      z-index: 120;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ---- DESKTOP ZOOMED (A+) MODE ---- */
+    body.zoomed .item-title { font-size: 1.14rem; }
+    body.zoomed .item-notes { font-size: 0.96rem; -webkit-line-clamp: unset; }
+    body.zoomed .price { font-size: 1.18rem; }
+    body.zoomed .meta-row { font-size: 0.9rem; }
+    body.zoomed .btn { font-size: 0.96rem; padding: 11px 12px; }
+    body.zoomed .instruction-inner { font-size: 1rem; }
+
+    /* ---- MOBILE COMPACT 2-COLUMN VIEW ---- */
+    @media (max-width: 600px) {
+      .instruction-bar { padding: 7px 10px; }
+
+      .instruction-inner {
+        font-size: 0.79rem;
+        line-height: 1.35;
+        text-align: left;
+        justify-content: flex-start;
+      }
+
+      .toolbar-row { padding: 6px 8px; gap: 5px; }
+
+      .filter-toggle-btn {
+        font-size: 0.78rem;
+        padding: 5px 9px;
+        gap: 4px;
+      }
+
+      .zoom-btn {
+        font-size: 0.75rem;
+        padding: 5px 8px;
+      }
+
+      .lang-opt {
+        font-size: 0.74rem;
+        padding: 4px 8px;
+      }
+
+      .filter-drawer-inner { padding: 10px; }
+      .filter-pill { font-size: 0.8rem; padding: 6px 11px; }
+      .toggle-wrap { font-size: 0.8rem; padding: 5px 10px; }
+
+      .page-wrap { padding: 8px 6px 36px; }
+      .stats-bar { font-size: 0.8rem; margin-bottom: 8px; }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .card { border-radius: 11px; }
+
+      .carousel {
+        aspect-ratio: auto;
+        height: 122px;
+      }
+
+      .carousel img { padding: 6px; }
+
+      .carousel-nav {
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
+      }
+      .carousel-nav.prev { left: 4px; }
+      .carousel-nav.next { right: 4px; }
+
+      .carousel-dots {
+        bottom: 4px;
+        padding: 2px 6px;
+        gap: 4px;
+      }
+      .dot { width: 5px; height: 5px; }
+      .dot.active { width: 10px; }
+
+      .badge-stack { top: 5px; left: 5px; gap: 3px; }
+      .badge { font-size: 0.65rem; padding: 2px 6px; }
+
+      .card-body { padding: 9px; }
+
+      .meta-row {
+        font-size: 0.72rem;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+
+      .price { font-size: 0.9rem; }
+
+      .item-title {
+        font-size: 0.84rem;
+        line-height: 1.3;
+        margin-bottom: 5px;
+      }
+
+      .item-notes {
+        font-size: 0.75rem;
+        line-height: 1.35;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .qty-row { margin-bottom: 7px; gap: 4px; }
+      .qty-bar { font-size: 0.72rem; padding: 3px 7px; }
+      .undo-link { font-size: 0.72rem; }
+
+      .actions {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .btn {
+        font-size: 0.78rem;
+        padding: 8px 6px;
+        border-radius: 8px;
+      }
+
+      .btn-prefix { display: none; }
+
+      .detail-carousel { height: 215px; }
+      .detail-body { padding: 14px; }
+
+      /* Mobile Zoomed (A+) Mode: Large 1-Column Cards */
+      body.zoomed .instruction-inner { font-size: 0.9rem; }
+      body.zoomed .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      body.zoomed .carousel { height: 210px; }
+      body.zoomed .carousel img { padding: 10px; }
+      body.zoomed .card-body { padding: 14px; }
+      body.zoomed .meta-row { font-size: 0.85rem; margin-bottom: 6px; }
+      body.zoomed .price { font-size: 1.12rem; }
+      body.zoomed .item-title {
+        font-size: 1.05rem;
+        -webkit-line-clamp: 3;
+      }
+      body.zoomed .item-notes {
+        font-size: 0.9rem;
+        -webkit-line-clamp: unset;
+        margin-bottom: 12px;
+      }
+      body.zoomed .qty-bar { font-size: 0.84rem; padding: 5px 10px; }
+      body.zoomed .actions {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      body.zoomed .btn {
+        font-size: 0.9rem;
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sticky-shell" id="stickyShell">
+    <div class="instruction-bar" role="note">
+      <div class="instruction-inner">
+        <span class="instruction-icon" aria-hidden="true">🎁</span>
+        <span id="instructionText"></span>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <button id="filterToggleBtn" class="filter-toggle-btn" type="button" aria-expanded="false" aria-controls="filterDrawer">
+        <span aria-hidden="true">☰</span>
+        <span id="filterBtnLabel" class="filter-btn-label">Filters</span>
+        <span class="filter-chevron" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="toolbar-right">
+        <button id="zoomToggleBtn" class="zoom-btn" type="button" aria-pressed="false" title="Larger view">A+</button>
+
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button id="langEnBtn" class="lang-opt active" type="button" aria-pressed="true">English</button>
+          <button id="langEsBtn" class="lang-opt" type="button" aria-pressed="false">Español</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="filterDrawer" class="filter-drawer">
+      <div class="filter-drawer-inner">
+        <div class="drawer-top">
+          <label class="toggle-wrap">
+            <input type="checkbox" id="hideClaimedToggle">
+            <span id="hideClaimedLabel">Hide Claimed</span>
+          </label>
+          <button id="resetFiltersBtn" class="reset-btn" type="button" style="display:none;">Reset</button>
+        </div>
+        <div id="categoryFilters" class="filters-grid"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrap">
+    <div class="stats-bar">
+      <span id="statsText"></span>
+    </div>
+
+    <div id="gridContainer">
+      <div class="state-box">
+        <div class="spinner"></div>
+        <div id="loadingText">Loading registry...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Size Quick View Product Pop-up -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal detail-modal">
+      <div class="detail-carousel" id="detailCarousel">
+        <button type="button" class="detail-close" id="detailCloseBtn" aria-label="Close">×</button>
+        <div id="detailBadges" class="badge-stack"></div>
+        <img id="detailImg" src="" alt="">
+        <button type="button" class="carousel-nav prev" id="detailPrev" aria-label="Previous" style="display:none;">‹</button>
+        <button type="button" class="carousel-nav next" id="detailNext" aria-label="Next" style="display:none;">›</button>
+        <div class="carousel-dots" id="detailDots" style="display:none;"></div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-meta">
+          <span id="detailMetaCat"></span>
+          <span id="detailPrice" class="detail-price"></span>
+        </div>
+        <div id="detailTitle" class="detail-title"></div>
+        <div id="detailNotes" class="detail-notes"></div>
+        <div id="detailQtyWrap"></div>
+        <div class="modal-actions" id="detailActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Reminder & Claim Confirmation Modal -->
+  <div id="claimModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Confirm Your Purchase</h3>
+      <p id="modalItemName" class="modal-item-name"></p>
+      <div id="modalNotice" class="modal-notice"></div>
+
+      <div id="qtyPickerWrap" class="qty-picker" style="display:none;">
+        <span id="qtyPickerLabel">How many did you purchase?</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="qtyMinus">−</button>
+          <strong id="qtyVal">1</strong>
+          <button type="button" class="step-btn" id="qtyPlus">+</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-store" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-claim" id="modalConfirmBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thank You Pop-up Modal -->
+  <div id="thankYouModal" class="modal-backdrop">
+    <div class="modal ty-modal">
+      <div class="ty-icon">💛</div>
+      <h3 id="tyTitle">Thank You So Much!</h3>
+      <p id="tyMessage" class="ty-message">Thank you so much for your gift! We can't wait to celebrate with you.</p>
+      <p class="ty-signature">— Andrea &amp; Ian</p>
+      <div id="tyItemSummary" class="ty-item-pill"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-claim" id="tyCloseBtn">Back to Registry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unclaim Confirmation Modal -->
+  <div id="unclaimModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="unclaimTitle">Unclaim this gift?</h3>
+      <p id="unclaimItemName" class="modal-item-name"></p>
+      <p id="unclaimDesc" class="modal-subtext">Changed your mind? This will make the item available again for other guests.</p>
+
+      <div id="unclaimQtyWrap" class="qty-picker" style="display:none;">
+        <span id="unclaimQtyLabel">How many to unclaim?</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="unclaimMinus">−</button>
+          <strong id="unclaimQtyVal">1</strong>
+          <button type="button" class="step-btn" id="unclaimPlus">+</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-store" id="unclaimCancelBtn">Keep Claimed</button>
+        <button type="button" class="btn btn-danger" id="unclaimConfirmBtn">Yes, Unclaim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // PASTE YOUR APPS SCRIPT /exec WEB APP URL BELOW:
+    const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwMnMavW3DXCHvJjpvANwihed3UJNqQZ_R4EVGtmPFcRuqFNVtDlyABG062Co0UJMgK2Q/exec';
+    const API_URL = SCRIPT_API_URL.trim().replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
+
+    const UI_STRINGS = {
+      en: {
+        instructionHtml: 'Tap any store link to shop, then tap <strong>"Claim Gift"</strong> to avoid duplicates.',
+        filtersBtn: 'Filters',
+        resetFilters: 'Reset',
+        zoomTitle: 'Toggle larger text & cards',
+        translating: 'Traduciendo...',
+        hideClaimed: 'Hide Claimed',
+        all: 'All',
+        mustHaves: '★ Must Haves',
+        mustBadge: '★ Must Have',
+        claimedBadge: 'Claimed ✓',
+        shopAt: 'View at',
+        claimBtn: 'Claim Gift',
+        claimedUndoBtn: 'Claimed (Undo)',
+        undoSmall: 'Undo',
+        loading: 'Loading registry...',
+        empty: 'No items match this filter.',
+        stats: (total, claimed) => `${total} items · ${claimed} claimed`,
+        qtyProgress: (claimed, needed) => `${needed - claimed} of ${needed} left`,
+        qtyDone: (needed) => `All ${needed} claimed ✓`,
+        modalTitle: 'Confirm Your Purchase',
+        modalNotice: 'Please make sure you have already purchased this item so that it reserves correctly on the registry, then click OK.',
+        modalQtyLabel: 'How many did you purchase?',
+        cancel: 'Cancel',
+        confirm: 'OK',
+        saving: 'Saving...',
+        tyTitle: 'Thank You So Much!',
+        tyMessage: "Thank you so much for your gift! We can't wait to celebrate with you.",
+        tyClose: 'Back to Registry',
+        tyItemLine: (name, qty) => qty > 1 ? `Claimed: ${name} (×${qty})` : `Claimed: ${name}`,
+        unclaimTitle: 'Unclaim this gift?',
+        unclaimDesc: 'Changed your mind? This will make the item available again for other guests.',
+        unclaimQtyLabel: 'How many to unclaim?',
+        unclaimCancel: 'Keep Claimed',
+        unclaimConfirm: 'Yes, Unclaim',
+        toastUnclaimed: 'Unclaimed — this item is available again.',
+        toastAlready: 'Someone just claimed this item!',
+        toastExceeds: (rem) => `Only ${rem} left to claim.`,
+        toastNotClaimed: 'This item is already available.',
+        toastError: 'Something went wrong. Please refresh and try again.'
+      },
+      es: {
+        instructionHtml: 'Toca la tienda para comprar y luego toca <strong>"Reservar"</strong> para evitar duplicados.',
+        filtersBtn: 'Filtros',
+        resetFilters: 'Limpiar',
+        zoomTitle: 'Cambiar tamaño de texto y tarjetas',
+        translating: 'Traduciendo...',
+        hideClaimed: 'Ocultar reservados',
+        all: 'Todos',
+        mustHaves: '★ Indispensables',
+        mustBadge: '★ Indispensable',
+        claimedBadge: 'Reservado ✓',
+        shopAt: 'Ver en',
+        claimBtn: 'Reservar',
+        claimedUndoBtn: 'Reservado (Quitar)',
+        undoSmall: 'Quitar',
+        loading: 'Cargando lista...',
+        empty: 'No hay artículos con este filtro.',
+        stats: (total, claimed) => `${total} artículos · ${claimed} reservados`,
+        qtyProgress: (claimed, needed) => `Faltan ${needed - claimed} de ${needed}`,
+        qtyDone: (needed) => `Los ${needed} reservados ✓`,
+        modalTitle: 'Confirma tu compra',
+        modalNotice: 'Por favor asegúrate de haber comprado ya este artículo para que se reserve correctamente en la lista, y luego haz clic en OK.',
+        modalQtyLabel: '¿Cuántos compraste?',
+        cancel: 'Cancelar',
+        confirm: 'OK',
+        saving: 'Guardando...',
+        tyTitle: '¡Muchas Gracias!',
+        tyMessage: '¡Muchas gracias por tu regalo! Estamos muy emocionados de celebrar contigo.',
+        tyClose: 'Volver a la lista',
+        tyItemLine: (name, qty) => qty > 1 ? `Reservado: ${name} (×${qty})` : `Reservado: ${name}`,
+        unclaimTitle: '¿Quitar la reserva de este regalo?',
+        unclaimDesc: '¿Cambiaste de opinión? Esto volverá a mostrar el artículo como disponible para otros invitados.',
+        unclaimQtyLabel: '¿Cuántos deseas quitar?',
+        unclaimCancel: 'Mantener reservado',
+        unclaimConfirm: 'Sí, quitar',
+        toastUnclaimed: 'Reserva eliminada — el artículo está disponible de nuevo.',
+        toastAlready: '¡Alguien acaba de reservar este artículo!',
+        toastExceeds: (rem) => `Solo quedan ${rem} disponibles.`,
+        toastNotClaimed: 'Este artículo ya está disponible.',
+        toastError: 'Ocurrió un error. Actualiza la página e intenta de nuevo.'
+      }
+    };
+
+    let allItems = [];
+    let esCache = null;
+    let currentLang = 'en';
+    let activeCategory = 'ALL';
+    let hideClaimed = false;
+    let filtersOpen = false;
+    let isZoomed = false;
+    let imageIndices = {};
+    let modalItem = null;
+    let modalQty = 1;
+    let unclaimTarget = null;
+    let unclaimQty = 1;
+    let lastClaimedSummary = null;
+    let detailItem = null;
+    let detailImgIdx = 0;
+    let lastAnchorY = null;
+
+    // Anchors any pop-up right next to the tapped card when the embed is stretched tall
+    function positionModal(backdropId, anchorY) {
+      const backdrop = document.getElementById(backdropId);
+      const box = backdrop.querySelector('.modal');
+      const vh = window.innerHeight;
+      const boxH = box.offsetHeight || 420;
+
+      if (typeof anchorY === 'number' && vh > 750) {
+        backdrop.style.alignItems = 'flex-start';
+        const desiredTop = anchorY - Math.round(boxH * 0.42);
+        const maxTop = Math.max(16, vh - boxH - 20);
+        const finalTop = Math.max(16, Math.min(desiredTop, maxTop));
+        box.style.marginTop = finalTop + 'px';
+      } else {
+        backdrop.style.alignItems = 'center';
+        box.style.marginTop = '0px';
+      }
+    }
+
+    async function apiGet(action) {
+      const sep = API_URL.includes('?') ? '&' : '?';
+      const url = `${API_URL}${sep}action=${encodeURIComponent(action)}&_t=${Date.now()}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        credentials: 'omit',
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    function getLocalClaims() {
+      try { return JSON.parse(localStorage.getItem('reg_my_claims') || '{}'); }
+      catch (e) { return {}; }
+    }
+    function recordLocalClaim(row, delta) {
+      try {
+        const map = getLocalClaims();
+        const next = Math.max(0, (map[row] || 0) + delta);
+        if (next === 0) delete map[row]; else map[row] = next;
+        localStorage.setItem('reg_my_claims', JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function t(key) { return UI_STRINGS[currentLang][key]; }
+
+    function getDisplayCategory(cat) {
+      if (currentLang === 'es' && esCache && esCache.categories && esCache.categories[cat]) {
+        return esCache.categories[cat];
+      }
+      return cat;
+    }
+
+    function getDisplayName(item) {
+      if (currentLang === 'es' && esCache && esCache.items && esCache.items[item.row]) {
+        return esCache.items[item.row].name || item.name;
+      }
+      return item.name;
+    }
+
+    function getDisplayNotes(item) {
+      if (currentLang === 'es' && esCache && esCache.items && esCache.items[item.row]) {
+        return esCache.items[item.row].notes || item.notes;
+      }
+      return item.notes;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      if (window.innerHeight > 750 && typeof lastAnchorY === 'number') {
+        el.style.bottom = 'auto';
+        el.style.top = Math.max(70, Math.min(lastAnchorY - 20, window.innerHeight - 70)) + 'px';
+      } else {
+        el.style.top = 'auto';
+        el.style.bottom = '18px';
+      }
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setFiltersOpen(open) {
+      filtersOpen = open;
+      const drawer = document.getElementById('filterDrawer');
+      const btn = document.getElementById('filterToggleBtn');
+      drawer.classList.toggle('open', filtersOpen);
+      btn.classList.toggle('is-open', filtersOpen);
+      btn.setAttribute('aria-expanded', String(filtersOpen));
+    }
+
+    function toggleZoomMode() {
+      isZoomed = !isZoomed;
+      document.body.classList.toggle('zoomed', isZoomed);
+      const zBtn = document.getElementById('zoomToggleBtn');
+      zBtn.classList.toggle('active', isZoomed);
+      zBtn.setAttribute('aria-pressed', String(isZoomed));
+      zBtn.textContent = isZoomed ? 'A−' : 'A+';
+    }
+
+    function updateFilterButtonLabel() {
+      const btn = document.getElementById('filterToggleBtn');
+      const labelEl = document.getElementById('filterBtnLabel');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+
+      const hasCat = activeCategory !== 'ALL';
+      const hasAny = hasCat || hideClaimed;
+
+      let text = t('filtersBtn');
+      if (hasCat) {
+        const catText = activeCategory === 'MUST' ? t('mustHaves') : getDisplayCategory(activeCategory);
+        text = `${t('filtersBtn')}: ${catText}`;
+      } else if (hideClaimed) {
+        text = `${t('filtersBtn')} (1)`;
+      }
+
+      labelEl.textContent = text;
+      btn.classList.toggle('has-active', hasAny);
+      resetBtn.style.display = hasAny ? 'inline-block' : 'none';
+      resetBtn.textContent = t('resetFilters');
+    }
+
+    function updateStaticLabels() {
+      const enBtn = document.getElementById('langEnBtn');
+      const esBtn = document.getElementById('langEsBtn');
+
+      enBtn.classList.toggle('active', currentLang === 'en');
+      enBtn.setAttribute('aria-pressed', String(currentLang === 'en'));
+      esBtn.classList.toggle('active', currentLang === 'es');
+      esBtn.setAttribute('aria-pressed', String(currentLang === 'es'));
+      esBtn.textContent = 'Español';
+
+      document.getElementById('zoomToggleBtn').title = t('zoomTitle');
+      document.getElementById('instructionText').innerHTML = t('instructionHtml');
+      document.getElementById('hideClaimedLabel').textContent = t('hideClaimed');
+      updateFilterButtonLabel();
+
+      document.getElementById('modalTitle').textContent = t('modalTitle');
+      document.getElementById('modalNotice').textContent = t('modalNotice');
+      document.getElementById('qtyPickerLabel').textContent = t('modalQtyLabel');
+      document.getElementById('modalCancelBtn').textContent = t('cancel');
+      document.getElementById('modalConfirmBtn').textContent = t('confirm');
+
+      document.getElementById('tyTitle').textContent = t('tyTitle');
+      document.getElementById('tyMessage').textContent = t('tyMessage');
+      document.getElementById('tyCloseBtn').textContent = t('tyClose');
+      if (lastClaimedSummary) {
+        const it = allItems.find(i => i.row === lastClaimedSummary.row);
+        if (it) {
+          document.getElementById('tyItemSummary').textContent = t('tyItemLine')(getDisplayName(it), lastClaimedSummary.qty);
+        }
+      }
+
+      document.getElementById('unclaimTitle').textContent = t('unclaimTitle');
+      document.getElementById('unclaimDesc').textContent = t('unclaimDesc');
+      document.getElementById('unclaimQtyLabel').textContent = t('unclaimQtyLabel');
+      document.getElementById('unclaimCancelBtn').textContent = t('unclaimCancel');
+      document.getElementById('unclaimConfirmBtn').textContent = t('unclaimConfirm');
+
+      if (detailItem) renderDetailModal();
+    }
+
+    async function switchLanguage(targetLang) {
+      if (targetLang === currentLang) return;
+
+      if (targetLang === 'en' || esCache) {
+        currentLang = targetLang;
+        updateStaticLabels();
+        renderAll();
+        return;
+      }
+
+      const enBtn = document.getElementById('langEnBtn');
+      const esBtn = document.getElementById('langEsBtn');
+      enBtn.disabled = true;
+      esBtn.disabled = true;
+      esBtn.textContent = UI_STRINGS.es.translating;
+
+      try {
+        const res = await apiGet('translate');
+        esCache = (res && res.data) ? res.data : { items: {}, categories: {} };
+      } catch (err) {
+        esCache = { items: {}, categories: {} };
+      }
+
+      currentLang = 'es';
+      enBtn.disabled = false;
+      esBtn.disabled = false;
+      updateStaticLabels();
+      renderAll();
+    }
+
+    function renderFilters() {
+      const container = document.getElementById('categoryFilters');
+      const categories = [];
+      allItems.forEach(item => {
+        if (item.category && !categories.includes(item.category)) {
+          categories.push(item.category);
+        }
+      });
+
+      const hasMustHaves = allItems.some(i => i.mustHave);
+      let html = `<button class="filter-pill ${activeCategory === 'ALL' ? 'active' : ''}" data-cat="ALL">${t('all')}</button>`;
+      if (hasMustHaves) {
+        html += `<button class="filter-pill must-pill ${activeCategory === 'MUST' ? 'active' : ''}" data-cat="MUST">${t('mustHaves')}</button>`;
+      }
+
+      categories.forEach(cat => {
+        const isActive = activeCategory === cat ? 'active' : '';
+        html += `<button class="filter-pill ${isActive}" data-cat="${escapeAttr(cat)}">${escapeHtml(getDisplayCategory(cat))}</button>`;
+      });
+
+      container.innerHTML = html;
+      container.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-cat');
+          setFiltersOpen(false);
+          renderAll();
+        });
+      });
+
+      updateFilterButtonLabel();
+    }
+
+    function renderAll() {
+      const claimedCount = allItems.filter(i => i.qtyClaimed >= i.qtyNeeded).length;
+      document.getElementById('statsText').textContent = t('stats')(allItems.length, claimedCount);
+      renderFilters();
+      renderGrid();
+      if (detailItem) renderDetailModal();
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('gridContainer');
+
+      let filtered = allItems.filter(item => {
+        const isDone = item.qtyClaimed >= item.qtyNeeded;
+        if (hideClaimed && isDone) return false;
+        if (activeCategory === 'MUST') return item.mustHave;
+        if (activeCategory !== 'ALL') return item.category === activeCategory;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const aDone = a.qtyClaimed >= a.qtyNeeded ? 1 : 0;
+        const bDone = b.qtyClaimed >= b.qtyNeeded ? 1 : 0;
+        if (aDone !== bDone) return aDone - bDone;
+        if (a.mustHave !== b.mustHave) return a.mustHave ? -1 : 1;
+        return a.row - b.row;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="state-box">${t('empty')}</div>`;
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      filtered.forEach(item => {
+        const isDone = item.qtyClaimed >= item.qtyNeeded;
+        const imgIdx = imageIndices[item.row] || 0;
+        const imgs = item.images.length ? item.images : [''];
+        const safeIdx = Math.min(imgIdx, imgs.length - 1);
+
+        const card = document.createElement('div');
+        card.className = 'card' + (isDone ? ' is-claimed' : '');
+
+        const badgesHtml = `
+          <div class="badge-stack">
+            ${item.mustHave ? `<span class="badge badge-must">${t('mustBadge')}</span>` : ''}
+            ${isDone ? `<span class="badge badge-claimed">${t('claimedBadge')}</span>` : ''}
+          </div>
+        `;
+
+        const carouselControls = imgs.length > 1 ? `
+          <button type="button" class="carousel-nav prev" aria-label="Previous">‹</button>
+          <button type="button" class="carousel-nav next" aria-label="Next">›</button>
+          <div class="carousel-dots">
+            ${imgs.map((_, i) => `<span class="dot ${i === safeIdx ? 'active' : ''}" data-idx="${i}"></span>`).join('')}
+          </div>
+        ` : '';
+
+        const qtyHtml = item.qtyNeeded > 1 ? `
+          <div class="qty-row">
+            <div class="qty-bar ${isDone ? 'done' : ''}">
+              ${isDone ? t('qtyDone')(item.qtyNeeded) : t('qtyProgress')(item.qtyClaimed, item.qtyNeeded)}
+            </div>
+            ${(!isDone && item.qtyClaimed > 0) ? `<button type="button" class="undo-link">${t('undoSmall')}</button>` : ''}
+          </div>
+        ` : '';
+
+        const priceStr = item.price > 0 ? '$' + item.price.toFixed(2) : '';
+
+        card.innerHTML = `
+          <div class="carousel">
+            ${badgesHtml}
+            ${imgs[safeIdx] ? `<img src="${escapeAttr(imgs[safeIdx])}" alt="${escapeAttr(getDisplayName(item))}" loading="lazy">` : ''}
+            ${carouselControls}
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="meta-cat">${escapeHtml(getDisplayCategory(item.category))} · ${escapeHtml(item.store)}</span>
+              <span class="price">${priceStr}</span>
+            </div>
+            <div class="item-title">${escapeHtml(getDisplayName(item))}</div>
+            <div class="item-notes">${escapeHtml(getDisplayNotes(item))}</div>
+            ${qtyHtml}
+            <div class="actions">
+              <a class="btn btn-store" href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer">
+                <span class="btn-prefix">${t('shopAt')}&nbsp;</span>${escapeHtml(item.store)}&nbsp;↗
+              </a>
+              ${isDone
+                ? `<button type="button" class="btn btn-claimed-undo">${t('claimedUndoBtn')}</button>`
+                : `<button type="button" class="btn btn-claim">${t('claimBtn')}</button>`
+              }
+            </div>
+          </div>
+        `;
+
+        const carouselEl = card.querySelector('.carousel');
+        let swiped = false;
+
+        if (imgs.length > 1) {
+          const imgEl = card.querySelector('.carousel img');
+          const dots = card.querySelectorAll('.dot');
+
+          function setSlide(newIdx) {
+            const wrapped = (newIdx + imgs.length) % imgs.length;
+            imageIndices[item.row] = wrapped;
+            imgEl.src = imgs[wrapped];
+            dots.forEach((d, idx) => d.classList.toggle('active', idx === wrapped));
+          }
+
+          card.querySelector('.prev').addEventListener('click', e => {
+            e.stopPropagation();
+            setSlide((imageIndices[item.row] || 0) - 1);
+          });
+          card.querySelector('.next').addEventListener('click', e => {
+            e.stopPropagation();
+            setSlide((imageIndices[item.row] || 0) + 1);
+          });
+          dots.forEach(d => d.addEventListener('click', e => {
+            e.stopPropagation();
+            setSlide(parseInt(d.dataset.idx, 10));
+          }));
+
+          let touchStartX = 0;
+          carouselEl.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) {
+              swiped = false;
+              touchStartX = e.changedTouches[0].screenX;
+            }
+          }, { passive: true });
+          carouselEl.addEventListener('touchend', e => {
+            if (e.changedTouches.length === 1) {
+              const diff = e.changedTouches[0].screenX - touchStartX;
+              if (Math.abs(diff) > 35) {
+                swiped = true;
+                setSlide((imageIndices[item.row] || 0) + (diff < 0 ? 1 : -1));
+              }
+            }
+          }, { passive: true });
+        }
+
+        // Tap photo or title -> open Quick View pop-up anchored right over this card
+        carouselEl.addEventListener('click', e => {
+          if (swiped) { swiped = false; return; }
+          openDetailModal(item, e.clientY);
+        });
+        card.querySelector('.item-title').addEventListener('click', e => openDetailModal(item, e.clientY));
+
+        const claimBtn = card.querySelector('.btn-claim');
+        if (claimBtn) claimBtn.addEventListener('click', e => openClaimModal(item, e.clientY));
+
+        const unclaimBtn = card.querySelector('.btn-claimed-undo');
+        if (unclaimBtn) unclaimBtn.addEventListener('click', e => openUnclaimModal(item, e.clientY));
+
+        const undoLink = card.querySelector('.undo-link');
+        if (undoLink) undoLink.addEventListener('click', e => openUnclaimModal(item, e.clientY));
+
+        grid.appendChild(card);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(grid);
+    }
+
+    /* ---- FULL-SIZE QUICK VIEW PRODUCT POP-UP ---- */
+    function openDetailModal(item, anchorY) {
+      setFiltersOpen(false);
+      detailItem = item;
+      detailImgIdx = imageIndices[item.row] || 0;
+      lastAnchorY = anchorY;
+      renderDetailModal();
+      document.getElementById('detailModal').classList.add('open');
+      positionModal('detailModal', lastAnchorY);
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('open');
+      detailItem = null;
+    }
+
+    function renderDetailModal() {
+      if (!detailItem) return;
+      const item = detailItem;
+      const isDone = item.qtyClaimed >= item.qtyNeeded;
+      const imgs = item.images.length ? item.images : [''];
+      detailImgIdx = ((detailImgIdx % imgs.length) + imgs.length) % imgs.length;
+
+      document.getElementById('detailBadges').innerHTML = `
+        ${item.mustHave ? `<span class="badge badge-must">${t('mustBadge')}</span>` : ''}
+        ${isDone ? `<span class="badge badge-claimed">${t('claimedBadge')}</span>` : ''}
+      `;
+
+      const imgEl = document.getElementById('detailImg');
+      imgEl.src = imgs[detailImgIdx] || '';
+      imgEl.alt = getDisplayName(item);
+
+      const showNav = imgs.length > 1;
+      document.getElementById('detailPrev').style.display = showNav ? 'flex' : 'none';
+      document.getElementById('detailNext').style.display = showNav ? 'flex' : 'none';
+      const dotsEl = document.getElementById('detailDots');
+      dotsEl.style.display = showNav ? 'flex' : 'none';
+      if (showNav) {
+        dotsEl.innerHTML = imgs.map((_, i) => `<span class="dot ${i === detailImgIdx ? 'active' : ''}" data-idx="${i}"></span>`).join('');
+        dotsEl.querySelectorAll('.dot').forEach(d => {
+          d.addEventListener('click', () => {
+            detailImgIdx = parseInt(d.dataset.idx, 10);
+            renderDetailModal();
+          });
+        });
+      }
+
+      document.getElementById('detailMetaCat').textContent = `${getDisplayCategory(item.category)} · ${item.store}`;
+      document.getElementById('detailPrice').textContent = item.price > 0 ? '$' + item.price.toFixed(2) : '';
+      document.getElementById('detailTitle').textContent = getDisplayName(item);
+      document.getElementById('detailNotes').textContent = getDisplayNotes(item);
+
+      const qtyWrap = document.getElementById('detailQtyWrap');
+      if (item.qtyNeeded > 1) {
+        qtyWrap.innerHTML = `
+          <div class="qty-row" style="margin-bottom:14px;">
+            <div class="qty-bar ${isDone ? 'done' : ''}">
+              ${isDone ? t('qtyDone')(item.qtyNeeded) : t('qtyProgress')(item.qtyClaimed, item.qtyNeeded)}
+            </div>
+            ${(!isDone && item.qtyClaimed > 0) ? `<button type="button" class="undo-link" id="detailUndoLink">${t('undoSmall')}</button>` : ''}
+          </div>
+        `;
+        const undoEl = document.getElementById('detailUndoLink');
+        if (undoEl) {
+          undoEl.addEventListener('click', () => {
+            const target = detailItem;
+            closeDetailModal();
+            openUnclaimModal(target, lastAnchorY);
+          });
+        }
+      } else {
+        qtyWrap.innerHTML = '';
+      }
+
+      const actionsEl = document.getElementById('detailActions');
+      actionsEl.innerHTML = `
+        <a class="btn btn-store" href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer">
+          ${t('shopAt')} ${escapeHtml(item.store)} ↗
+        </a>
+        ${isDone
+          ? `<button type="button" class="btn btn-claimed-undo" id="detailClaimAction">${t('claimedUndoBtn')}</button>`
+          : `<button type="button" class="btn btn-claim" id="detailClaimAction">${t('claimBtn')}</button>`
+        }
+      `;
+      document.getElementById('detailClaimAction').addEventListener('click', () => {
+        const target = detailItem;
+        closeDetailModal();
+        if (isDone) openUnclaimModal(target, lastAnchorY);
+        else openClaimModal(target, lastAnchorY);
+      });
+    }
+
+    document.getElementById('detailCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+    });
+    document.getElementById('detailPrev').addEventListener('click', () => {
+      if (!detailItem) return;
+      detailImgIdx--;
+      renderDetailModal();
+    });
+    document.getElementById('detailNext').addEventListener('click', () => {
+      if (!detailItem) return;
+      detailImgIdx++;
+      renderDetailModal();
+    });
+    (function setupDetailSwipe() {
+      let startX = 0;
+      const el = document.getElementById('detailCarousel');
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) startX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (!detailItem || detailItem.images.length < 2) return;
+        const diff = e.changedTouches[0].screenX - startX;
+        if (Math.abs(diff) > 35) {
+          detailImgIdx += diff < 0 ? 1 : -1;
+          renderDetailModal();
+        }
+      }, { passive: true });
+    })();
+
+    /* ---- CLAIM / THANK YOU / UNCLAIM MODALS ---- */
+    function openClaimModal(item, anchorY) {
+      setFiltersOpen(false);
+      modalItem = item;
+      modalQty = 1;
+      if (typeof anchorY === 'number') lastAnchorY = anchorY;
+      const remaining = Math.max(1, item.qtyNeeded - item.qtyClaimed);
+
+      document.getElementById('modalTitle').textContent = t('modalTitle');
+      document.getElementById('modalItemName').textContent = getDisplayName(item);
+      document.getElementById('modalNotice').textContent = t('modalNotice');
+      document.getElementById('qtyVal').textContent = '1';
+      document.getElementById('qtyPickerWrap').style.display = remaining > 1 ? 'flex' : 'none';
+      document.getElementById('modalConfirmBtn').disabled = false;
+      document.getElementById('modalConfirmBtn').textContent = t('confirm');
+      document.getElementById('claimModal').classList.add('open');
+      positionModal('claimModal', lastAnchorY);
+    }
+
+    function closeClaimModal() {
+      document.getElementById('claimModal').classList.remove('open');
+      document.getElementById('modalConfirmBtn').disabled = false;
+      document.getElementById('modalConfirmBtn').textContent = t('confirm');
+      modalItem = null;
+    }
+
+    function openThankYouModal(item, qtyClaimedNow) {
+      lastClaimedSummary = { row: item.row, qty: qtyClaimedNow };
+      document.getElementById('tyTitle').textContent = t('tyTitle');
+      document.getElementById('tyMessage').textContent = t('tyMessage');
+      document.getElementById('tyCloseBtn').textContent = t('tyClose');
+      document.getElementById('tyItemSummary').textContent = t('tyItemLine')(getDisplayName(item), qtyClaimedNow);
+      document.getElementById('thankYouModal').classList.add('open');
+      positionModal('thankYouModal', lastAnchorY);
+    }
+
+    function closeThankYouModal() {
+      document.getElementById('thankYouModal').classList.remove('open');
+      lastClaimedSummary = null;
+    }
+
+    function openUnclaimModal(item, anchorY) {
+      setFiltersOpen(false);
+      unclaimTarget = item;
+      if (typeof anchorY === 'number') lastAnchorY = anchorY;
+      const localMap = getLocalClaims();
+      const suggested = localMap[item.row] ? Math.min(localMap[item.row], item.qtyClaimed) : 1;
+      unclaimQty = Math.max(1, suggested);
+
+      document.getElementById('unclaimItemName').textContent = getDisplayName(item);
+      document.getElementById('unclaimQtyVal').textContent = String(unclaimQty);
+      document.getElementById('unclaimQtyWrap').style.display = item.qtyClaimed > 1 ? 'flex' : 'none';
+      document.getElementById('unclaimConfirmBtn').disabled = false;
+      document.getElementById('unclaimConfirmBtn').textContent = t('unclaimConfirm');
+      document.getElementById('unclaimModal').classList.add('open');
+      positionModal('unclaimModal', lastAnchorY);
+    }
+
+    function closeUnclaimModal() {
+      document.getElementById('unclaimModal').classList.remove('open');
+      document.getElementById('unclaimConfirmBtn').disabled = false;
+      document.getElementById('unclaimConfirmBtn').textContent = t('unclaimConfirm');
+      unclaimTarget = null;
+    }
+
+    document.getElementById('filterToggleBtn').addEventListener('click', () => setFiltersOpen(!filtersOpen));
+    document.getElementById('zoomToggleBtn').addEventListener('click', toggleZoomMode);
+
+    document.addEventListener('click', e => {
+      if (!filtersOpen) return;
+      if (!document.getElementById('stickyShell').contains(e.target)) {
+        setFiltersOpen(false);
+      }
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      activeCategory = 'ALL';
+      hideClaimed = false;
+      document.getElementById('hideClaimedToggle').checked = false;
+      setFiltersOpen(false);
+      renderAll();
+    });
+
+    document.getElementById('hideClaimedToggle').addEventListener('change', e => {
+      hideClaimed = e.target.checked;
+      updateFilterButtonLabel();
+      renderGrid();
+    });
+
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      if (modalQty > 1) { modalQty--; document.getElementById('qtyVal').textContent = String(modalQty); }
+    });
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      if (!modalItem) return;
+      if (modalQty < modalItem.qtyNeeded - modalItem.qtyClaimed) {
+        modalQty++; document.getElementById('qtyVal').textContent = String(modalQty);
+      }
+    });
+    document.getElementById('unclaimMinus').addEventListener('click', () => {
+      if (unclaimQty > 1) { unclaimQty--; document.getElementById('unclaimQtyVal').textContent = String(unclaimQty); }
+    });
+    document.getElementById('unclaimPlus').addEventListener('click', () => {
+      if (!unclaimTarget) return;
+      if (unclaimQty < unclaimTarget.qtyClaimed) {
+        unclaimQty++; document.getElementById('unclaimQtyVal').textContent = String(unclaimQty);
+      }
+    });
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeClaimModal);
+    document.getElementById('claimModal').addEventListener('click', e => { if (e.target.id === 'claimModal') closeClaimModal(); });
+    document.getElementById('tyCloseBtn').addEventListener('click', closeThankYouModal);
+    document.getElementById('thankYouModal').addEventListener('click', e => { if (e.target.id === 'thankYouModal') closeThankYouModal(); });
+    document.getElementById('unclaimCancelBtn').addEventListener('click', closeUnclaimModal);
+    document.getElementById('unclaimModal').addEventListener('click', e => { if (e.target.id === 'unclaimModal') closeUnclaimModal(); });
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', async () => {
+      if (!modalItem) return;
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = t('saving');
+
+      const targetItem = modalItem;
+      const qtySent = modalQty;
+
+      try {
+        const res = await apiPost({ action: 'claim', row: targetItem.row, qty: qtySent, guestName: '' });
+        closeClaimModal();
+        if (res && res.success) {
+          targetItem.qtyClaimed = res.qtyClaimed;
+          recordLocalClaim(targetItem.row, qtySent);
+          renderAll();
+          openThankYouModal(targetItem, qtySent);
+        } else if (res && res.errorCode === 'ALREADY_CLAIMED') {
+          targetItem.qtyClaimed = res.qtyClaimed;
+          renderAll();
+          showToast(t('toastAlready'));
+        } else if (res && res.errorCode === 'EXCEEDS_REMAINING') {
+          targetItem.qtyClaimed = res.qtyClaimed;
+          renderAll();
+          showToast(t('toastExceeds')(res.remaining));
+        } else {
+          showToast(t('toastError'));
+        }
+      } catch (err) {
+        closeClaimModal();
+        showToast(t('toastError'));
+      }
+    });
+
+    document.getElementById('unclaimConfirmBtn').addEventListener('click', async () => {
+      if (!unclaimTarget) return;
+      const confirmBtn = document.getElementById('unclaimConfirmBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = t('saving');
+
+      const targetItem = unclaimTarget;
+      const qtySent = unclaimQty;
+
+      try {
+        const res = await apiPost({ action: 'unclaim', row: targetItem.row, qty: qtySent, guestName: '' });
+        closeUnclaimModal();
+        if (res && res.success) {
+          targetItem.qtyClaimed = res.qtyClaimed;
+          recordLocalClaim(targetItem.row, -qtySent);
+          renderAll();
+          showToast(t('toastUnclaimed'));
+        } else if (res && res.errorCode === 'NOT_CLAIMED') {
+          targetItem.qtyClaimed = 0;
+          renderAll();
+          showToast(t('toastNotClaimed'));
+        } else {
+          showToast(t('toastError'));
+        }
+      } catch (err) {
+        closeUnclaimModal();
+        showToast(t('toastError'));
+      }
+    });
+
+    document.getElementById('langEnBtn').addEventListener('click', () => switchLanguage('en'));
+    document.getElementById('langEsBtn').addEventListener('click', () => switchLanguage('es'));
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // Load registry items on startup
+    updateStaticLabels();
+    (async function init() {
+      try {
+        const res = await apiGet('getItems');
+        allItems = (res && res.items) ? res.items : [];
+        renderAll();
+      } catch (err) {
+        document.getElementById('gridContainer').innerHTML = `<div class="state-box">${t('toastError')}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>
