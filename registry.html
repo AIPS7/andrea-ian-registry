@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Andrea &amp; Ian's Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #ffffff;
@@ -11,6 +15,7 @@
       --border: #e5e7eb;
       --text: #1f2937;
       --muted: #6b7280;
+      --brand-blue: #1f6f95;
       --accent: #2f6f68;
       --accent-hover: #245751;
       --accent-soft: #eaf4f2;
@@ -41,6 +46,58 @@
       touch-action: pan-x pan-y pinch-zoom;
     }
 
+    /* Top Site Navigation (Matches Google Sites Nav) */
+    .top-nav {
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #f0f1f3;
+    }
+
+    .top-nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .top-nav a:hover { color: var(--brand-blue); }
+
+    .top-nav a.active {
+      color: var(--text);
+      font-weight: 700;
+      border-bottom-color: var(--brand-blue);
+    }
+
+    /* Page Hero Title */
+    .hero-header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 14px 18px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.65rem;
+      font-weight: 400;
+      color: var(--brand-blue);
+      line-height: 1.25;
+    }
+
     /* Sticky Top Shell */
     .sticky-shell {
       position: sticky;
@@ -48,6 +105,7 @@
       z-index: 30;
       background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
@@ -310,7 +368,7 @@
     .page-wrap {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 14px 44px;
+      padding: 12px 14px 48px;
     }
 
     .stats-bar {
@@ -595,11 +653,11 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Modals (Smart-anchored near clicked item on tall embeds) */
+    /* Centered Native Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.35);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
@@ -789,7 +847,7 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #1f2937;
@@ -817,6 +875,16 @@
 
     /* ---- MOBILE COMPACT 2-COLUMN VIEW ---- */
     @media (max-width: 600px) {
+      .top-nav-inner {
+        justify-content: center;
+        padding: 10px 10px;
+        gap: 14px;
+      }
+      .top-nav a { font-size: 0.84rem; }
+
+      .hero-header { padding: 16px 10px 14px; }
+      .hero-title { font-size: 2rem; }
+
       .instruction-bar { padding: 7px 10px; }
 
       .instruction-inner {
@@ -848,7 +916,7 @@
       .filter-pill { font-size: 0.8rem; padding: 6px 11px; }
       .toggle-wrap { font-size: 0.8rem; padding: 5px 10px; }
 
-      .page-wrap { padding: 8px 6px 36px; }
+      .page-wrap { padding: 8px 6px 40px; }
       .stats-bar { font-size: 0.8rem; margin-bottom: 8px; }
 
       .grid {
@@ -963,6 +1031,18 @@
   </style>
 </head>
 <body>
+
+  <nav class="top-nav" aria-label="Main navigation">
+    <div class="top-nav-inner">
+      <a href="index.html">RSVP</a>
+      <a href="registry.html" class="active">Registry/Registro</a>
+      <a href="location.html">Location/Ubicacion</a>
+    </div>
+  </nav>
+
+  <section class="hero-header">
+    <h1 class="hero-title">Andrea &amp; Ian's Registry</h1>
+  </section>
 
   <header class="sticky-shell" id="stickyShell">
     <div class="instruction-bar" role="note">
@@ -1103,7 +1183,6 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // PASTE YOUR APPS SCRIPT /exec WEB APP URL BELOW:
     const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwMnMavW3DXCHvJjpvANwihed3UJNqQZ_R4EVGtmPFcRuqFNVtDlyABG062Co0UJMgK2Q/exec';
     const API_URL = SCRIPT_API_URL.trim().replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
 
@@ -1207,26 +1286,6 @@
     let lastClaimedSummary = null;
     let detailItem = null;
     let detailImgIdx = 0;
-    let lastAnchorY = null;
-
-    // Anchors any pop-up right next to the tapped card when the embed is stretched tall
-    function positionModal(backdropId, anchorY) {
-      const backdrop = document.getElementById(backdropId);
-      const box = backdrop.querySelector('.modal');
-      const vh = window.innerHeight;
-      const boxH = box.offsetHeight || 420;
-
-      if (typeof anchorY === 'number' && vh > 750) {
-        backdrop.style.alignItems = 'flex-start';
-        const desiredTop = anchorY - Math.round(boxH * 0.42);
-        const maxTop = Math.max(16, vh - boxH - 20);
-        const finalTop = Math.max(16, Math.min(desiredTop, maxTop));
-        box.style.marginTop = finalTop + 'px';
-      } else {
-        backdrop.style.alignItems = 'center';
-        box.style.marginTop = '0px';
-      }
-    }
 
     async function apiGet(action) {
       const sep = API_URL.includes('?') ? '&' : '?';
@@ -1291,13 +1350,6 @@
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      if (window.innerHeight > 750 && typeof lastAnchorY === 'number') {
-        el.style.bottom = 'auto';
-        el.style.top = Math.max(70, Math.min(lastAnchorY - 20, window.innerHeight - 70)) + 'px';
-      } else {
-        el.style.top = 'auto';
-        el.style.bottom = '18px';
-      }
       el.classList.add('show');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
@@ -1586,21 +1638,20 @@
           }, { passive: true });
         }
 
-        // Tap photo or title -> open Quick View pop-up anchored right over this card
-        carouselEl.addEventListener('click', e => {
+        carouselEl.addEventListener('click', () => {
           if (swiped) { swiped = false; return; }
-          openDetailModal(item, e.clientY);
+          openDetailModal(item);
         });
-        card.querySelector('.item-title').addEventListener('click', e => openDetailModal(item, e.clientY));
+        card.querySelector('.item-title').addEventListener('click', () => openDetailModal(item));
 
         const claimBtn = card.querySelector('.btn-claim');
-        if (claimBtn) claimBtn.addEventListener('click', e => openClaimModal(item, e.clientY));
+        if (claimBtn) claimBtn.addEventListener('click', () => openClaimModal(item));
 
         const unclaimBtn = card.querySelector('.btn-claimed-undo');
-        if (unclaimBtn) unclaimBtn.addEventListener('click', e => openUnclaimModal(item, e.clientY));
+        if (unclaimBtn) unclaimBtn.addEventListener('click', () => openUnclaimModal(item));
 
         const undoLink = card.querySelector('.undo-link');
-        if (undoLink) undoLink.addEventListener('click', e => openUnclaimModal(item, e.clientY));
+        if (undoLink) undoLink.addEventListener('click', () => openUnclaimModal(item));
 
         grid.appendChild(card);
       });
@@ -1610,14 +1661,12 @@
     }
 
     /* ---- FULL-SIZE QUICK VIEW PRODUCT POP-UP ---- */
-    function openDetailModal(item, anchorY) {
+    function openDetailModal(item) {
       setFiltersOpen(false);
       detailItem = item;
       detailImgIdx = imageIndices[item.row] || 0;
-      lastAnchorY = anchorY;
       renderDetailModal();
       document.getElementById('detailModal').classList.add('open');
-      positionModal('detailModal', lastAnchorY);
     }
 
     function closeDetailModal() {
@@ -1676,7 +1725,7 @@
           undoEl.addEventListener('click', () => {
             const target = detailItem;
             closeDetailModal();
-            openUnclaimModal(target, lastAnchorY);
+            openUnclaimModal(target);
           });
         }
       } else {
@@ -1696,8 +1745,8 @@
       document.getElementById('detailClaimAction').addEventListener('click', () => {
         const target = detailItem;
         closeDetailModal();
-        if (isDone) openUnclaimModal(target, lastAnchorY);
-        else openClaimModal(target, lastAnchorY);
+        if (isDone) openUnclaimModal(target);
+        else openClaimModal(target);
       });
     }
 
@@ -1732,11 +1781,10 @@
     })();
 
     /* ---- CLAIM / THANK YOU / UNCLAIM MODALS ---- */
-    function openClaimModal(item, anchorY) {
+    function openClaimModal(item) {
       setFiltersOpen(false);
       modalItem = item;
       modalQty = 1;
-      if (typeof anchorY === 'number') lastAnchorY = anchorY;
       const remaining = Math.max(1, item.qtyNeeded - item.qtyClaimed);
 
       document.getElementById('modalTitle').textContent = t('modalTitle');
@@ -1747,7 +1795,6 @@
       document.getElementById('modalConfirmBtn').disabled = false;
       document.getElementById('modalConfirmBtn').textContent = t('confirm');
       document.getElementById('claimModal').classList.add('open');
-      positionModal('claimModal', lastAnchorY);
     }
 
     function closeClaimModal() {
@@ -1764,7 +1811,6 @@
       document.getElementById('tyCloseBtn').textContent = t('tyClose');
       document.getElementById('tyItemSummary').textContent = t('tyItemLine')(getDisplayName(item), qtyClaimedNow);
       document.getElementById('thankYouModal').classList.add('open');
-      positionModal('thankYouModal', lastAnchorY);
     }
 
     function closeThankYouModal() {
@@ -1772,10 +1818,9 @@
       lastClaimedSummary = null;
     }
 
-    function openUnclaimModal(item, anchorY) {
+    function openUnclaimModal(item) {
       setFiltersOpen(false);
       unclaimTarget = item;
-      if (typeof anchorY === 'number') lastAnchorY = anchorY;
       const localMap = getLocalClaims();
       const suggested = localMap[item.row] ? Math.min(localMap[item.row], item.qtyClaimed) : 1;
       unclaimQty = Math.max(1, suggested);
@@ -1786,7 +1831,6 @@
       document.getElementById('unclaimConfirmBtn').disabled = false;
       document.getElementById('unclaimConfirmBtn').textContent = t('unclaimConfirm');
       document.getElementById('unclaimModal').classList.add('open');
-      positionModal('unclaimModal', lastAnchorY);
     }
 
     function closeUnclaimModal() {
