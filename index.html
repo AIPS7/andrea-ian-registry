@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Andrea &amp; Ian — RSVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #ffffff;
@@ -11,6 +15,8 @@
       --border: #e5e7eb;
       --text: #1f2937;
       --muted: #6b7280;
+      --brand-blue: #1f6f95;
+      --brand-blue-hover: #185978;
       --accent: #2f6f68;
       --accent-hover: #245751;
       --accent-soft: #eaf4f2;
@@ -39,6 +45,73 @@
       touch-action: pan-x pan-y pinch-zoom;
     }
 
+    /* Top Site Navigation (Matches Google Sites Nav) */
+    .top-nav {
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #f0f1f3;
+    }
+
+    .top-nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .top-nav a:hover { color: var(--brand-blue); }
+
+    .top-nav a.active {
+      color: var(--text);
+      font-weight: 700;
+      border-bottom-color: var(--brand-blue);
+    }
+
+    /* Page Hero Title + Go To Registry Button */
+    .hero-header {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 26px 14px 20px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.75rem;
+      font-weight: 400;
+      color: var(--brand-blue);
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--brand-blue);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 20px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .hero-cta:hover { background: var(--brand-blue-hover); }
+
     /* Slim Sticky Header */
     .sticky-shell {
       position: sticky;
@@ -46,6 +119,7 @@
       z-index: 30;
       background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
@@ -54,7 +128,7 @@
       width: 100%;
       background: var(--accent-soft);
       border-bottom: 1px solid var(--accent-border);
-      padding: 6px 12px;
+      padding: 7px 12px;
     }
 
     .notice-inner {
@@ -248,11 +322,11 @@
       color: #ffffff;
     }
 
-    /* Main Content (Extra bottom padding clears Google Sites' bottom-left (i) icon) */
+    /* Main Content */
     .page-wrap {
       max-width: 780px;
       margin: 0 auto;
-      padding: 10px 12px 72px;
+      padding: 12px 12px 48px;
     }
 
     .stats-bar {
@@ -486,11 +560,11 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Modals (Smart-anchored near clicked row on tall embeds) */
+    /* Centered Native Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.42);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
@@ -549,7 +623,7 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 16px;
       color: var(--text);
       outline: none;
     }
@@ -611,7 +685,7 @@
 
     .btn:disabled { opacity: 0.7; cursor: wait; }
 
-    /* Post-RSVP Confirmation + Registry Anchor Pop-up */
+    /* Post-RSVP Confirmation + Same-Tab Registry Link */
     .done-modal {
       text-align: center;
       padding: 24px 20px 20px;
@@ -662,7 +736,7 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #1f2937;
@@ -682,6 +756,17 @@
 
     /* Compact Mobile Polish */
     @media (max-width: 560px) {
+      .top-nav-inner {
+        justify-content: center;
+        padding: 10px 10px;
+        gap: 14px;
+      }
+      .top-nav a { font-size: 0.84rem; }
+
+      .hero-header { padding: 18px 10px 16px; }
+      .hero-title { font-size: 2.2rem; margin-bottom: 12px; }
+      .hero-cta { font-size: 0.85rem; padding: 8px 18px; }
+
       .notice-bar { padding: 5px 8px; }
       .notice-inner {
         font-size: 0.74rem;
@@ -691,7 +776,7 @@
       }
 
       .toolbar-row { padding: 6px 8px; gap: 5px; }
-      .search-input { font-size: 0.82rem; padding: 6px 24px 6px 10px; }
+      .search-input { font-size: 16px; padding: 6px 24px 6px 10px; }
 
       .filter-toggle-btn { padding: 6px 9px; font-size: 0.76rem; }
       .filter-label-text { display: none; }
@@ -700,7 +785,7 @@
       .lang-short { display: inline; }
       .lang-opt { font-size: 0.74rem; padding: 4px 8px; }
 
-      .page-wrap { padding: 8px 8px 76px; }
+      .page-wrap { padding: 8px 8px 40px; }
       .stats-bar { font-size: 0.76rem; margin-bottom: 8px; }
 
       .guest-row { padding: 8px 10px; }
@@ -712,6 +797,19 @@
   </style>
 </head>
 <body>
+
+  <nav class="top-nav" aria-label="Main navigation">
+    <div class="top-nav-inner">
+      <a href="index.html" class="active">RSVP</a>
+      <a href="registry.html">Registry/Registro</a>
+      <a href="location.html">Location/Ubicacion</a>
+    </div>
+  </nav>
+
+  <section class="hero-header">
+    <h1 class="hero-title">RSVP</h1>
+    <a id="heroRegistryBtn" class="hero-cta" href="registry.html">Go To Registry</a>
+  </section>
 
   <header class="sticky-shell" id="stickyShell">
     <div class="notice-bar" role="note">
@@ -803,7 +901,7 @@
     </div>
   </div>
 
-  <!-- Post-RSVP Confirmation & Registry Anchor Pop-up (Shows for BOTH Going & Not Going) -->
+  <!-- Post-RSVP Confirmation & Same-Tab Registry Link -->
   <div id="rsvpDoneModal" class="modal-backdrop">
     <div class="modal done-modal">
       <div id="doneIcon" class="done-icon">💛</div>
@@ -811,8 +909,8 @@
       <p id="doneMessage" class="done-message"></p>
       <div id="donePill" class="done-pill"></div>
       <div class="done-actions">
-        <a id="doneRegistryLink" class="btn btn-primary" href="https://sites.google.com/view/andrea-ian-registry/registry" target="_blank" rel="noopener noreferrer">
-          Visit Our Registry 🎁 ↗
+        <a id="doneRegistryLink" class="btn btn-primary" href="registry.html">
+          Visit Our Registry 🎁
         </a>
         <button type="button" id="doneCloseBtn" class="btn btn-cancel">Back to Guest List</button>
       </div>
@@ -824,11 +922,11 @@
   <script>
     const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwMnMavW3DXCHvJjpvANwihed3UJNqQZ_R4EVGtmPFcRuqFNVtDlyABG062Co0UJMgK2Q/exec';
     const API_URL = SCRIPT_API_URL.trim().replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
-
-    const REGISTRY_URL = 'https://sites.google.com/view/andrea-ian-registry/registry';
+    const REGISTRY_URL = 'registry.html';
 
     const STRINGS = {
       en: {
+        heroCta: 'Go To Registry',
         noticeHtml: '<strong>Invitation-only list.</strong> Tap <strong>Going</strong> or <strong>Not Going</strong> next to your name (or a family member\'s) to RSVP. <strong>Please RSVP by January 24, 2027.</strong>',
         searchPlaceholder: 'Find a name...',
         filterBtn: 'Filter',
@@ -860,11 +958,12 @@
         doneGoingMsg: 'Your RSVP is saved! If you\'d like to browse gift ideas for baby, you can head straight to our registry below.',
         doneDeclinedTitle: 'Thank You for Letting Us Know!',
         doneDeclinedMsg: 'We\'ll miss celebrating with you in person. If you\'d still like to peek at our baby registry, you can visit it anytime below.',
-        doneRegistryBtn: 'Visit Our Registry 🎁 ↗',
+        doneRegistryBtn: 'Visit Our Registry 🎁',
         doneBackBtn: 'Back to Guest List',
         toastError: 'Something went wrong. Please refresh and try again.'
       },
       es: {
+        heroCta: 'Ir al Registro',
         noticeHtml: '<strong>Lista por invitación.</strong> Toca <strong>Asistiré</strong> o <strong>No podré</strong> junto a tu nombre (o el de un familiar). <strong>Por favor confirma a más tardar el 24 de enero de 2027.</strong>',
         searchPlaceholder: 'Buscar un nombre...',
         filterBtn: 'Filtro',
@@ -896,7 +995,7 @@
         doneGoingMsg: '¡Tu confirmación quedó guardada! Si deseas ver nuestra lista de regalos para el bebé, puedes ir directo abajo.',
         doneDeclinedTitle: '¡Gracias por Avisarnos!',
         doneDeclinedMsg: 'Te vamos a extrañar ese día. Si aún gustas ver nuestra lista de regalos para el bebé, puedes abrirla abajo.',
-        doneRegistryBtn: 'Ver Lista de Regalos 🎁 ↗',
+        doneRegistryBtn: 'Ver Lista de Regalos 🎁',
         doneBackBtn: 'Volver a la Lista',
         toastError: 'Ocurrió un error. Actualiza la página e intenta de nuevo.'
       }
@@ -908,7 +1007,6 @@
     let filtersOpen = false;
     let searchTerm = '';
     let activeGuest = null;
-    let lastAnchorY = null;
     let lastDoneState = null;
 
     function t(key) { return STRINGS[currentLang][key]; }
@@ -930,33 +1028,9 @@
       btn.setAttribute('aria-expanded', String(filtersOpen));
     }
 
-    function positionModal(backdropId, anchorY) {
-      const backdrop = document.getElementById(backdropId);
-      const box = backdrop.querySelector('.modal');
-      const vh = window.innerHeight;
-      const boxH = box.offsetHeight || 340;
-
-      if (typeof anchorY === 'number' && vh > 750) {
-        backdrop.style.alignItems = 'flex-start';
-        const desiredTop = anchorY - Math.round(boxH * 0.45);
-        const maxTop = Math.max(16, vh - boxH - 20);
-        box.style.marginTop = Math.max(16, Math.min(desiredTop, maxTop)) + 'px';
-      } else {
-        backdrop.style.alignItems = 'center';
-        box.style.marginTop = '0px';
-      }
-    }
-
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      if (window.innerHeight > 750 && typeof lastAnchorY === 'number') {
-        el.style.bottom = 'auto';
-        el.style.top = Math.max(70, Math.min(lastAnchorY - 20, window.innerHeight - 70)) + 'px';
-      } else {
-        el.style.top = 'auto';
-        el.style.bottom = '18px';
-      }
       el.classList.add('show');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
@@ -1003,6 +1077,7 @@
       esBtn.classList.toggle('active', currentLang === 'es');
       esBtn.setAttribute('aria-pressed', String(currentLang === 'es'));
 
+      document.getElementById('heroRegistryBtn').textContent = t('heroCta');
       document.getElementById('noticeText').innerHTML = t('noticeHtml');
       document.getElementById('searchInput').placeholder = t('searchPlaceholder');
       document.getElementById('filterLabelText').textContent = t('filterBtn');
@@ -1150,11 +1225,11 @@
             ${msgHtml}
           `;
 
-          rowEl.querySelector('.rsvp-btn.yes').addEventListener('click', e => openGoingModal(g, e.clientY));
-          rowEl.querySelector('.rsvp-btn.no').addEventListener('click', e => openDeclinedModal(g, e.clientY));
+          rowEl.querySelector('.rsvp-btn.yes').addEventListener('click', () => openGoingModal(g));
+          rowEl.querySelector('.rsvp-btn.no').addEventListener('click', () => openDeclinedModal(g));
           const editBtn = rowEl.querySelector('.edit-note-btn');
           if (editBtn) {
-            editBtn.addEventListener('click', e => openGoingModal(g, e.clientY));
+            editBtn.addEventListener('click', () => openGoingModal(g));
           }
 
           card.appendChild(rowEl);
@@ -1194,10 +1269,9 @@
     }
 
     /* ---- MODALS ---- */
-    function openGoingModal(guest, anchorY) {
+    function openGoingModal(guest) {
       setFiltersOpen(false);
       activeGuest = guest;
-      lastAnchorY = anchorY;
 
       document.getElementById('goingGuestName').textContent = guest.name;
       const customEl = document.getElementById('goingCustomNote');
@@ -1217,7 +1291,6 @@
       confirmBtn.textContent = t('goingConfirm');
 
       document.getElementById('goingModal').classList.add('open');
-      positionModal('goingModal', lastAnchorY);
     }
 
     function closeGoingModal() {
@@ -1225,10 +1298,9 @@
       activeGuest = null;
     }
 
-    function openDeclinedModal(guest, anchorY) {
+    function openDeclinedModal(guest) {
       setFiltersOpen(false);
       activeGuest = guest;
-      lastAnchorY = anchorY;
 
       document.getElementById('declinedGuestName').textContent = guest.name;
       const confirmBtn = document.getElementById('declinedConfirmBtn');
@@ -1236,7 +1308,6 @@
       confirmBtn.textContent = t('declinedConfirm');
 
       document.getElementById('declinedModal').classList.add('open');
-      positionModal('declinedModal', lastAnchorY);
     }
 
     function closeDeclinedModal() {
@@ -1248,7 +1319,6 @@
       lastDoneState = { name: guest.name, status: status };
       renderDoneModalContent();
       document.getElementById('rsvpDoneModal').classList.add('open');
-      positionModal('rsvpDoneModal', lastAnchorY);
     }
 
     function closeDoneModal() {
